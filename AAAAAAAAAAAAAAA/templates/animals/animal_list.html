@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Животные | Приют{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-3">
+    <div>
+      <h1 class="h3 mb-1">Животные в приюте</h1>
+      <p class="text-secondary mb-0">Выберите питомца и узнайте о нём больше.</p>
+    </div>
+
+    <div class="text-end">
+      <div class="d-flex gap-3">
+        <div class="text-center">
+          <div class="h4 mb-0 text-primary">{{ total_count }}</div>
+          <small class="text-muted">Всего</small>
+        </div>
+        <div class="text-center">
+          <div class="h4 mb-0 text-success">{{ in_shelter_count }}</div>
+          <small class="text-muted">В приюте</small>
+        </div>
+        <div class="text-center">
+          <div class="h4 mb-0 text-secondary">{{ cat_count }}</div>
+          <small class="text-muted">Забрали</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Фильтры -->
+  <form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-sm-4 col-md-3">
+      <label for="id_category" class="form-label mb-1">Категория</label>
+      <select id="id_category" name="category" class="form-select">
+        <option value="">Все</option>
+        <option value="cat" {% if current_category == "cat" %}selected{% endif %}>Коты</option>
+        <option value="dog" {% if current_category == "dog" %}selected{% endif %}>Собаки</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-sm-4 col-md-3">
+      <label for="id_status" class="form-label mb-1">Статус</label>
+      <select id="id_status" name="status" class="form-select">
+        <option value="">Все</option>
+        <option value="in_shelter" {% if current_status == "in_shelter" %}selected{% endif %}>В приюте</option>
+        <option value="adopted" {% if current_status == "adopted" %}selected{% endif %}>Забрали</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-4">
+      <label for="id_q" class="form-label mb-1">Поиск</label>
+      <input
+        id="id_q"
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        class="form-control"
+        placeholder="Имя или описание..."
+      />
+    </div>
+
+    <div class="col-12 col-sm-2 col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Показать</button>
+    </div>
+
+    {% if current_category or current_status or search_query %}
+      <div class="col-12 col-md-2">
+        <a href="{% url 'animals:list' %}" class="btn btn-outline-secondary w-100">Сбросить</a>
+      </div>
+    {% endif %}
+  </form>
+
+  <!-- Кнопка добавления -->
+  <div class="mb-4">
+    <a href="/admin/animals/animal/add/" class="btn btn-success">
+      <i class="bi bi-plus-circle me-1"></i>Добавить животное
+    </a>
+  </div>
+
+  {% if animals %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      {% for animal in animals %}
+        <div class="col">
+          <div class="card h-100 shadow-sm border-{% if animal.status == 'in_shelter' %}primary{% else %}success{% endif %}">
+            <!-- Бейдж статуса -->
+            <div class="position-absolute top-0 end-0 m-2">
+              <span class="badge bg-{% if animal.status == 'in_shelter' %}primary{% else %}success{% endif %}">
+                {% if animal.status == 'in_shelter' %}
+                  <i class="bi bi-house me-1"></i>В приюте
+                {% else %}
+                  <i class="bi bi-heart me-1"></i>Забрали
+                {% endif %}
+              </span>
+            </div>
+
+            <!-- Бейдж категории -->
+            <div class="position-absolute top-0 start-0 m-2">
+              <span class="badge bg-secondary">
+                {% if animal.category == "cat" %}
+                  <i class="bi bi-bug me-1"></i>Кот
+                {% elif animal.category == "dog" %}
+                  <i class="bi bi-heart-fill me-1"></i>Собака
+                {% elif animal.category == "bird" %}
+                  <i class="bi bi-tweet me-1"></i>Птица
+                {% endif %}
+              </span>
+            </div>
+
+            {% if animal.image %}
+              <img src="{{ animal.image.url }}" class="card-img-top" alt="{{ animal.name }}" style="object-fit: cover; height: 220px;" />
+            {% else %}
+              <div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                {% if animal.category == "cat" %}
+                  <i class="bi bi-bug text-secondary" style="font-size: 3rem;"></i>
+                {% elif animal.category == "dog" %}
+                  <i class="bi bi-heart-fill text-secondary" style="font-size: 3rem;"></i>
+                {% elif animal.category == "bird" %}
+                  <i class="bi bi-tweet text-secondary" style="font-size: 3rem;"></i>
+                {% else %}
+                  <i class="bi bi-question-circle text-secondary" style="font-size: 3rem;"></i>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="card-body">
+              <h2 class="h5 card-title mb-1">{{ animal.name }}</h2>
+
+              <!-- Информация о статусе -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <p class="small text-uppercase text-secondary mb-0">
+                  {% if animal.category == "cat" %}Кот{% elif animal.category == "dog" %}Собака{% elif animal.category == "bird" %}Птица{% endif %}
+                </p>
+                <small class="text-muted">
+                  {{ animal.created_at|date:"d.m.Y" }}
+                </small>
+              </div>
+
+              <p class="card-text text-secondary mb-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ animal.description }}
+              </p>
+
+              <!-- Кнопки -->
+              <div class="d-flex justify-content-between">
+                <a class="btn btn-primary btn-sm" href="{% url 'animals:detail' animal.pk %}">
+                  <i class="bi bi-info-circle me-1"></i>Подробнее
+                </a>
+
+                <!-- Кнопка изменения статуса (если админ) -->
+                {% if user.is_staff %}
+                <a href="/admin/animals/animal/{{ animal.pk }}/change/" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-pencil me-1"></i>Изменить
+                </a>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Футер с дополнительной информацией -->
+            <div class="card-footer bg-transparent border-top-0 pt-0">
+              <div class="d-flex justify-content-between small text-muted">
+                 <span>
+                  {% if animal.status == 'in_shelter' %}
+                    <i class="bi bi-clock me-1"></i>Ищет дом
+                  {% else %}
+                    <i class="bi bi-check-circle me-1"></i>Обрёл дом
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-info-circle me-3 fs-4"></i>
+        <div>
+          <h5 class="alert-heading mb-1">Пока нет животных</h5>
+          <p class="mb-0">{% if current_category or current_status or search_query %}Попробуйте изменить параметры фильтрации.{% else %}Добавьте первое животное через админ-панель.{% endif %}</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

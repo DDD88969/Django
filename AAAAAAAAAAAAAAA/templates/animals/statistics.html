@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-bar-chart-fill me-2"></i>Статистика приюта
+    </h1>
+    
+    <!-- Общая статистика -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Общая статистика</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card p-3 bg-light rounded">
+                                <h2 class="display-4 text-primary">{{ stats.total.all }}</h2>
+                                <p class="lead">Всего животных</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card p-3 bg-info bg-opacity-10 rounded">
+                                <h2 class="display-4 text-info">{{ stats.total.published }}</h2>
+                                <p class="lead">В приюте сейчас</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card p-3 bg-success bg-opacity-10 rounded">
+                                <h2 class="display-4 text-success">{{ stats.total.adopted }}</h2>
+                                <p class="lead">Нашли дом</p>
+                                <small class="text-muted">{{ stats.total.adoption_rate }}%</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card p-3 bg-warning bg-opacity-10 rounded">
+                                <h2 class="display-4 text-warning">{{ stats.total.pending }}</h2>
+                                <p class="lead">На рассмотрении</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Статистика по видам животных -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Статистика по видам животных</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Вид животного</th>
+                                    <th>Всего</th>
+                                    <th>В приюте</th>
+                                    <th>Нашли дом</th>
+                                    <th>На рассмотрении</th>
+                                    <th>% пристроено</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for type_code, type_stats in stats.by_type.items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ type_stats.name }}</strong>
+                                        {% if type_code == 'cat' %}
+                                        <i class="bi bi-bug ms-2 text-warning"></i>
+                                        {% elif type_code == 'dog' %}
+                                        <i class="bi bi-heart-fill ms-2 text-danger"></i>
+                                        {% elif type_code == 'bird' %}
+                                        <i class="bi bi-tweet ms-2 text-info"></i>
+                                        {% else %}
+                                        <i class="bi bi-question-circle ms-2 text-secondary"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ type_stats.total }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ type_stats.published }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ type_stats.adopted }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ type_stats.pending }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" 
+                                                 role="progressbar" 
+                                                 style="width: {{ type_stats.adoption_rate }}%"
+                                                 aria-valuenow="{{ type_stats.adoption_rate }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                                {{ type_stats.adoption_rate }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Последние успехи -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-arrow-up-right-circle me-2"></i>
+                        Последние, кто нашел дом
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.recently_adopted %}
+                    <div class="list-group">
+                        {% for animal in stats.recently_adopted %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ animal.name }}</h6>
+                                    <small class="text-muted">
+                                        {{ animal.get_animal_type_display }}
+                                        {% if animal.age %}
+                                        • {{ animal.age }} мес.
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <span class="badge bg-success rounded-pill">
+                                    {{ animal.adopted_at|date:"d.m.Y" }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="bi bi-emoji-frown display-6"></i><br>
+                        Пока нет данных
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-info text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Ждут дольше всех
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.longest_stay %}
+                    <div class="list-group">
+                        {% for animal in stats.longest_stay %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ animal.name }}</h6>
+                                    <small class="text-muted">
+                                        {{ animal.get_animal_type_display }}
+                                        • в приюте {{ animal.created_at|timesince }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">
+                                    {{ animal.created_at|date:"d.m.Y" }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="bi bi-emoji-smile display-6"></i><br>
+                        Все животные уже дома!
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Дополнительная статистика -->
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">За последний месяц</h5>
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <h3 class="text-success">+{{ last_month.arrived }}</h3>
+                            <p class="text-muted">Поступило</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-danger">-{{ last_month.adopted }}</h3>
+                            <p class="text-muted">Забрали</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Распределение по возрасту (в приюте сейчас)</h5>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <div class="age-stat p-2">
+                                <h2 class="text-warning">{{ age_distribution.kittens_puppies }}</h2>
+                                <p class="mb-0"><small>Котята/Щенки</small></p>
+                                <small class="text-muted">до 6 месяцев</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="age-stat p-2">
+                                <h2 class="text-info">{{ age_distribution.young }}</h2>
+                                <p class="mb-0"><small>Молодые</small></p>
+                                <small class="text-muted">7-24 месяца</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="age-stat p-2">
+                                <h2 class="text-success">{{ age_distribution.adult }}</h2>
+                                <p class="mb-0"><small>Взрослые</small></p>
+                                <small class="text-muted">от 2 лет</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        transition: transform 0.3s ease;
+        border: 2px solid transparent;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--bs-primary);
+    }
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .age-stat {
+        border-right: 1px solid #dee2e6;
+    }
+    .age-stat:last-child {
+        border-right: none;
+    }
+    .list-group-item {
+        border-left: 4px solid transparent;
+        transition: all 0.2s;
+    }
+    .list-group-item:hover {
+        border-left-color: var(--bs-primary);
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+</style>
+{% endblock %}
